@@ -49,7 +49,7 @@ bool string_ends_with(std::string const& str, std::string const& end)
 
 bool has_shared_object_extension(std::string const& name)
 {
-    return string_ends_with(name, ".so");
+    return string_ends_with(name, ".so") || string_ends_with(name, ".dylib");
 }
 
 std::vector<std::string> files_in_dir(std::string dir)
@@ -209,7 +209,7 @@ std::string WindowSystemLoader::window_system_from_name(std::string const& name)
 
     for (auto const& c : candidates)
     {
-        if (string_ends_with(c, name + ".so"))
+        if (string_ends_with(c, name + ".so") || string_ends_with(c, name + ".dylib"))
             return c;
     }
 

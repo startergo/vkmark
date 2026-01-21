@@ -67,13 +67,19 @@ vkmark_core = static_library(
     cpp_pch: 'pch/cpp_pch.h'
     )
 
+# --dynamic-list is not supported on macOS
+dynamic_link_args = []
+if host_machine.system() != 'darwin'
+    dynamic_link_args = ['-Wl,--dynamic-list=' + join_paths([meson.current_source_dir(), 'dynamic.list'])]
+endif
+
 vkmark = executable(
     'vkmark',
     files('main.cpp') + vkutil_sources + scene_sources,
     link_with: vkmark_core,
     dependencies : [vulkan_dep, glm_dep, dl_dep],
     cpp_pch: 'pch/cpp_pch.h',
-    link_args: ['-Wl,--dynamic-list=' + join_paths([meson.current_source_dir(), 'dynamic.list'])],
+    link_args: dynamic_link_args,
     install : true
     )
 
@@ -98,6 +104,22 @@ display_ws = shared_module(
     install : true,
     install_dir : ws_dir
     )
+
+# macOS Metal window system
+if host_machine.system() == 'darwin'
+    metal_ws = shared_module(
+        'metal',
+        'ws/metal_window_system_plugin.cpp',
+        'ws/metal_native_system.cpp',
+        'ws/swapchain_window_system.cpp',
+        dependencies : [vulkan_dep],
+        cpp_args: ['-xobjective-c++'],
+        link_args: ['-framework', 'Cocoa', '-framework', 'Metal', '-framework', 'QuartzCore'],
+        name_prefix : '',
+        install : true,
+        install_dir : ws_dir
+        )
+endif
 
 if build_xcb_ws
     xcb_ws = shared_module(
